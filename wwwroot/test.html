@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>API Test</title></head>
+<body>
+<h1>Admin Panel API Test</h1>
+<button onclick="testAPI()">Test API</button>
+<pre id="output"></pre>
+
+<script>
+async function testAPI() {
+    const output = document.getElementById('output');
+    output.textContent = 'Testing...\n';
+    
+    // Test 1: Stats
+    try {
+        output.textContent += '\n[1] Testing /api/admin/stats...\n';
+        const statsRes = await fetch('http://localhost:5000/api/admin/stats');
+        output.textContent += `Status: ${statsRes.status}\n`;
+        const statsData = await statsRes.json();
+        output.textContent += `Response: ${JSON.stringify(statsData, null, 2)}\n`;
+    } catch (e) {
+        output.textContent += `ERROR: ${e.message}\n`;
+    }
+    
+    // Test 2: Users
+    try {
+        output.textContent += '\n[2] Testing /api/admin/users...\n';
+        const usersRes = await fetch('http://localhost:5000/api/admin/users');
+        output.textContent += `Status: ${usersRes.status}\n`;
+        const usersData = await usersRes.json();
+        output.textContent += `Response: ${JSON.stringify(usersData, null, 2)}\n`;
+    } catch (e) {
+        output.textContent += `ERROR: ${e.message}\n`;
+    }
+}
+</script>
+</body>
+</html>

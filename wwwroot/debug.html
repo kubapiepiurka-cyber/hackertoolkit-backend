@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel DEBUG</title>
+    <style>
+        body { 
+            font-family: monospace; 
+            background: #000; 
+            color: #0f0; 
+            padding: 20px;
+        }
+        .error { color: #f00; }
+        .success { color: #0f0; }
+        button {
+            background: #0f0;
+            color: #000;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        pre {
+            background: #111;
+            padding: 10px;
+            border: 1px solid #0f0;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 ADMIN PANEL DEBUG 🔥</h1>
+    
+    <button onclick="testConnection()">1. Test Connection</button>
+    <button onclick="loadStats()">2. Load Stats</button>
+    <button onclick="loadUsers()">3. Load Users</button>
+    <button onclick="testRegister()">4. Test Register</button>
+    
+    <h2>Output:</h2>
+    <pre id="output">Waiting for action...</pre>
+    
+    <h2>Users Table:</h2>
+    <table border="1" style="border-color: #0f0;">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>IP</th>
+                <th>Registered</th>
+            </tr>
+        </thead>
+        <tbody id="userTable">
+            <tr><td colspan="5">No data</td></tr>
+        </tbody>
+    </table>
+
+<script>
+const API = 'http://localhost:5000/api';
+const output = document.getElementById('output');
+
+function log(msg, type = 'info') {
+    const timestamp = new Date().toLocaleTimeString();
+    const color = type === 'error' ? 'red' : type === 'success' ? 'lime' : 'white';
+    output.innerHTML += `<span style="color:${color}">[${timestamp}] ${msg}</span>\n`;
+    console.log(msg);
+}
+
+async function testConnection() {
+    output.innerHTML = '';
+    log('Testing backend connection...');
+    
+    try {
+        const response = await fetch('http://localhost:5000/api/admin/stats');
+        log(`Response status: ${response.status}`, response.ok ? 'success' : 'error');
+        log(`Response headers: ${JSON.stringify([...response.headers.entries()])}`);
+        
+        if (response.ok) {
+            const data = await response.json();
+            log(`Response data: ${JSON.stringify(data, null, 2)}`, 'success');
+        }
+    } catch (error) {
+        log(`ERROR: ${error.message}`, 'error');
+        log(`This usually means backend is not running or CORS issue`, 'error');
+    }
+}
+
+async function loadStats() {
+    log('Loading stats...');
+    
+    try {
+        const response = await fetch(`${API}/admin/stats`);
+        const data = await response.json();
+        
+        log(`Total Users: ${data.totalUsers}`, 'success');
+        log(`Today: ${data.todayRegistrations}`, 'success');
+    } catch (error) {
+        log(`ERROR: ${error.message}`, 'error');
+    }
+}
+
+async function loadUsers() {
+    log('Loading users...');
+    
+    try {
+        const response = await fetch(`${API}/admin/users`);
+        const users = await response.json();
+        
+        log(`Loaded ${users.length} users`, 'success');
+        log(JSON.stringify(users, null, 2));
+        
+        // Display in table
+        const tbody = document.getElementById('userTable');
+        if (users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">No users</td></tr>';
+        } else {
+            tbody.innerHTML = users.map((u, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${u.Username}</td>
+                    <td>${u.Email}</td>
+                    <td>${u.IP}</td>
+                    <td>${new Date(u.RegisteredAt).toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+    } catch (error) {
+        log(`ERROR: ${error.message}`, 'error');
+    }
+}
+
+async function testRegister() {
+    log('Testing registration...');
+    
+    const testUser = {
+        Username: 'test_' + Date.now(),
+        Email: 'test@test.com',
+        Password: 'test123',
+        IP: '192.168.1.100'
+    };
+    
+    try {
+        const response = await fetch(`${API}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(testUser)
+        });
+        
+        const result = await response.json();
+        log(`Register result: ${JSON.stringify(result)}`, result.success ? 'success' : 'error');
+        
+        if (result.success) {
+            log('Now loading users to verify...', 'success');
+            setTimeout(loadUsers, 500);
+        }
+    } catch (error) {
+        log(`ERROR: ${error.message}`, 'error');
+    }
+}
+
+// Auto-load on start
+window.addEventListener('load', () => {
+    log('Page loaded. Testing connection in 1 second...');
+    setTimeout(testConnection, 1000);
+});
+</script>
+</body>
+</html>

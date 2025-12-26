@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Admin Panel - User Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; }
+            to { text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00, 0 0 40px #00ff00; }
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #00aa00;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 0, 0.3);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #00aa00;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .search-box {
+            flex: 1;
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 12px 20px;
+            color: #00ff00;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .btn {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .table-container {
+            background: rgba(0, 255, 0, 0.03);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #00ff00;
+            color: #00ff00;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+        }
+
+        tr:hover {
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .ip-badge {
+            background: rgba(0, 255, 0, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .time-badge {
+            color: #00aa00;
+            font-size: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 24px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #ff6666;
+            font-size: 18px;
+        }
+
+        .status-online {
+            color: #00ff00;
+        }
+
+        .status-offline {
+            color: #666;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            border-top: 2px solid #00ff00;
+            color: #00aa00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 ADMIN PANEL 🔥</h1>
+            <p class="subtitle">User Registration Monitor & IP Tracker</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">📊 Total Users</div>
+                <div class="stat-number" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🆕 Today Registrations</div>
+                <div class="stat-number" id="todayUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🌍 Unique IPs</div>
+                <div class="stat-number" id="uniqueIPs">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search by username, email, or IP...">
+            <button class="btn" onclick="loadUsers()">🔄 REFRESH</button>
+            <button class="btn" onclick="exportData()">💾 EXPORT CSV</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>👤 Username</th>
+                        <th>📧 Email</th>
+                        <th>🌐 IP Address</th>
+                        <th>🕐 Registered At</th>
+                        <th>🔑 Password Hash</th>
+                    </tr>
+                </thead>
+                <tbody id="userTable">
+                    <tr>
+                        <td colspan="6" class="loading">⏳ Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>🔒 Secure Admin Panel • Auto-refresh every 10 seconds</p>
+            <p>Last updated: <span id="lastUpdate">Never</span></p>
+        </div>
+    </div>
+
+    <script>
+        console.log('[ADMIN] Script loaded');
+        const API_URL = 'http://localhost:5000/api';
+        let allUsers = [];
+
+        // Load users
+        async function loadUsers() {
+            console.log('[ADMIN] loadUsers() called');
+            try {
+                // Add timestamp to prevent caching
+                const timestamp = new Date().getTime();
+                const usersUrl = `${API_URL}/admin/users?t=${timestamp}`;
+                const statsUrl = `${API_URL}/admin/stats?t=${timestamp}`;
+                
+                console.log('[ADMIN] Fetching users from:', usersUrl);
+                const response = await fetch(usersUrl, {
+                    cache: 'no-cache',
+                    headers: {
+                        'Cache-Control': 'no-cache'
+                    }
+                });
+                
+                console.log('[ADMIN] Response status:', response.status);
+                console.log('[ADMIN] Response headers:', [...response.headers.entries()]);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const contentType = response.headers.get('content-type');
+                console.log('[ADMIN] Content-Type:', contentType);
+                
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('[ADMIN] Expected JSON but got:', text.substring(0, 200));
+                    throw new Error('Server returned non-JSON response');
+                }
+                
+                const data = await response.json();
+                console.log('[ADMIN] Received data:', data);
+                console.log('[ADMIN] Data is array?', Array.isArray(data));
+                console.log('[ADMIN] Data length:', data ? data.length : 'null');
+                
+                // Check if data is array
+                if (!Array.isArray(data)) {
+                    console.error('[ADMIN] Data is not an array:', data);
+                    allUsers = [];
+                } else {
+                    allUsers = data;
+                    console.log('[ADMIN] allUsers set to:', allUsers);
+                }
+                
+                // Update stats
+                console.log('[ADMIN] Fetching stats...');
+                const statsResponse = await fetch(statsUrl, {
+                    cache: 'no-cache',
+                    headers: {
+                        'Cache-Control': 'no-cache'
+                    }
+                });
+                const statsData = await statsResponse.json();
+                console.log('[ADMIN] Stats received:', statsData);
+                
+                document.getElementById('totalUsers').textContent = statsData.totalUsers || 0;
+                document.getElementById('todayUsers').textContent = statsData.todayRegistrations || 0;
+                
+                // Calculate unique IPs
+                const uniqueIPs = new Set(allUsers.map(u => u.ip || u.IP || 'Unknown')).size;
+                document.getElementById('uniqueIPs').textContent = uniqueIPs;
+                
+                console.log('[ADMIN] Calling displayUsers with', allUsers.length, 'users');
+                
+                // Display users
+                displayUsers(allUsers);
+                
+                // Update timestamp
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleString('pl-PL');
+                
+                console.log('[ADMIN] loadUsers() completed successfully');
+            } catch (error) {
+                console.error('[ADMIN] Error in loadUsers:', error);
+                console.error('[ADMIN] Error stack:', error.stack);
+                document.getElementById('userTable').innerHTML = 
+                    '<tr><td colspan="6" class="no-data">❌ Error: ' + error.message + '<br>Check browser console (F12) for details</td></tr>';
+            }
+        }
+
+        // Display users in table
+        function displayUsers(users) {
+            const tbody = document.getElementById('userTable');
+            
+            console.log('Displaying users:', users.length, users);
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">No users registered yet</td></tr>';
+                return;
+            }
+
+            try {
+                tbody.innerHTML = users.map((user, index) => {
+                    const date = new Date(user.registeredAt || user.RegisteredAt || Date.now());
+                    const formattedDate = date.toLocaleString('pl-PL');
+                    const password = user.password || user.Password || 'N/A';
+                    const passwordPreview = password.length > 10 ? password.substring(0, 10) + '***' : password;
+                    
+                    return `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td><strong>${user.username || user.Username || 'N/A'}</strong></td>
+                            <td>${user.email || user.Email || 'N/A'}</td>
+                            <td><span class="ip-badge">${user.ip || user.IP || 'Unknown'}</span></td>
+                            <td><span class="time-badge">${formattedDate}</span></td>
+                            <td>${passwordPreview}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error displaying users:', error);
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">❌ Error displaying data: ' + error.message + '</td></tr>';
+            }
+        }
+                        <td><span class="ip-badge">${user.IP}</span></td>
+                        <td><span class="time-badge">${formattedDate}</span></td>
+                        <td>${passwordPreview}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = allUsers.filter(user => 
+                (user.username || user.Username || '').toLowerCase().includes(searchTerm) ||
+                (user.email || user.Email || '').toLowerCase().includes(searchTerm) ||
+                (user.ip || user.IP || '').toLowerCase().includes(searchTerm)
+            );
+            displayUsers(filtered);
+        });
+
+        // Export to CSV
+        function exportData() {
+            const csv = [
+                ['#', 'Username', 'Email', 'IP', 'Registered At', 'Password'],
+                ...allUsers.map((user, i) => [
+                    i + 1,
+                    user.username || user.Username || '',
+                    user.email || user.Email || '',
+                    user.ip || user.IP || '',
+                    new Date(user.registeredAt || user.RegisteredAt).toLocaleString('pl-PL'),
+                    user.password || user.Password || ''
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `users_${Date.now()}.csv`;
+            a.click();
+        }
+
+        // Auto-refresh every 10 seconds
+        setInterval(loadUsers, 10000);
+
+        // Initial load
+        console.log('[ADMIN] Calling initial loadUsers()');
+        loadUsers();
+        console.log('[ADMIN] Initial loadUsers() called');
+    </script>
+</body>
+</html>

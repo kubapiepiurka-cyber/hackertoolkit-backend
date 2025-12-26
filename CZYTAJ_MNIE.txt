@@ -1,0 +1,59 @@
+╔══════════════════════════════════════════════════════════════╗
+║  ADMIN PANEL - INSTRUKCJA KROK PO KROKU                     ║
+╚══════════════════════════════════════════════════════════════╝
+
+PROBLEM: Panel pokazuje "Loading data..." bo backend NIE DZIAŁA.
+
+ROZWIĄZANIE: Użyj STANDALONE PANEL (bez backendu).
+
+═══════════════════════════════════════════════════════════════
+
+KROK 1: OTWÓRZ STANDALONE PANEL
+────────────────────────────────────────────────────────────────
+Idź do folderu:
+  AdminPanel/wwwroot/
+
+Znajdź plik:
+  standalone.html
+
+Kliknij DWUKROTNIE na ten plik.
+Otworzy się w przeglądarce.
+
+═══════════════════════════════════════════════════════════════
+
+KROK 2: ZAREJESTRUJ UŻYTKOWNIKA
+────────────────────────────────────────────────────────────────
+cd LoginApp
+dotnet run
+
+W aplikacji:
+1. Kliknij "Register"
+2. Token: token1
+3. Wypełnij dane
+4. Kliknij "Register"
+
+═══════════════════════════════════════════════════════════════
+
+KROK 3: ZNAJDŹ PLIK admin_log.json
+────────────────────────────────────────────────────────────────
+Otwórz Explorer i wklej w pasek adresu:
+  %LOCALAPPDATA%\LoginApp
+
+Zobaczysz plik:
+  admin_log.json
+
+═══════════════════════════════════════════════════════════════
+
+KROK 4: ZAŁADUJ PLIK DO PANELU
+────────────────────────────────────────────────────────────────
+W panelu (standalone.html):
+1. Kliknij "WYBIERZ PLIK"
+2. Wybierz admin_log.json z kroku 3
+3. GOTOWE!
+
+═══════════════════════════════════════════════════════════════
+
+STARY PANEL (admin.html) = WYMAGA BACKENDU = NIE DZIAŁA
+NOWY PANEL (standalone.html) = BEZ BACKENDU = DZIAŁA!
+
+═══════════════════════════════════════════════════════════════

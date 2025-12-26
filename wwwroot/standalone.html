@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Admin Panel - Standalone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; }
+            to { text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00, 0 0 40px #00ff00; }
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #00aa00;
+            font-size: 16px;
+        }
+
+        .instructions {
+            background: rgba(255, 100, 100, 0.1);
+            border: 2px solid #ff6666;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .instructions h2 {
+            color: #ff6666;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(0, 255, 0, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 0, 0.3);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #00aa00;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .upload-area {
+            background: rgba(0, 255, 0, 0.05);
+            border: 3px dashed #00ff00;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(0, 255, 0, 0.1);
+            border-color: #00ff00;
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .btn {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .table-container {
+            background: rgba(0, 255, 0, 0.03);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #00ff00;
+            color: #00ff00;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+        }
+
+        tr:hover {
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .ip-badge {
+            background: rgba(0, 255, 0, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .time-badge {
+            color: #00aa00;
+            font-size: 12px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #00aa00;
+            font-size: 18px;
+        }
+
+        .search-box {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 12px 20px;
+            color: #00ff00;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 ADMIN PANEL 🔥</h1>
+            <p class="subtitle">User Registration Monitor & IP Tracker (Standalone)</p>
+        </div>
+
+        <div class="instructions">
+            <h2>📋 JAK UŻYWAĆ:</h2>
+            <ol>
+                <li><strong>Zarejestruj użytkownika</strong> w aplikacji WPF (token: <code>token1</code>)</li>
+                <li>Aplikacja automatycznie utworzy plik: <code>C:\Users\[USER]\AppData\Local\LoginApp\admin_log.json</code></li>
+                <li><strong>Kliknij "WYBIERZ PLIK"</strong> poniżej i wskaż plik <code>admin_log.json</code></li>
+                <li>Dane zostaną automatycznie załadowane i wyświetlone!</li>
+            </ol>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">📊 Total Users</div>
+                <div class="stat-number" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🌍 Unique IPs</div>
+                <div class="stat-number" id="uniqueIPs">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🕐 Last Registration</div>
+                <div class="stat-number" style="font-size: 20px;" id="lastReg">Never</div>
+            </div>
+        </div>
+
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <h2>📂 WYBIERZ PLIK admin_log.json</h2>
+            <p>Kliknij tutaj lub przeciągnij plik</p>
+            <p style="color: #00aa00; margin-top: 10px;">Lokalizacja: C:\Users\[USER]\AppData\Local\LoginApp\admin_log.json</p>
+            <input type="file" id="fileInput" accept=".json" onchange="loadFile(event)">
+        </div>
+
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search by username, email, or IP..." oninput="filterUsers()">
+            <button class="btn" onclick="document.getElementById('fileInput').click()">📂 LOAD FILE</button>
+            <button class="btn" onclick="exportCSV()">💾 EXPORT CSV</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>👤 Username</th>
+                        <th>📧 Email</th>
+                        <th>🌐 IP Address</th>
+                        <th>🕐 Registered At</th>
+                        <th>🔑 Password</th>
+                    </tr>
+                </thead>
+                <tbody id="userTable">
+                    <tr>
+                        <td colspan="6" class="no-data">Nie załadowano żadnych danych. Wybierz plik admin_log.json</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allUsers = [];
+
+        function loadFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    allUsers = Array.isArray(data) ? data : [];
+                    displayUsers(allUsers);
+                    updateStats();
+                    alert(`✅ Załadowano ${allUsers.length} użytkowników!`);
+                } catch (error) {
+                    alert('❌ Błąd odczytu pliku: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('userTable');
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">Brak użytkowników</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map((user, index) => {
+                const date = new Date(user.RegisteredAt || Date.now());
+                const formattedDate = date.toLocaleString('pl-PL');
+                const passwordPreview = (user.Password || 'N/A').substring(0, 10) + '***';
+                
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${user.Username || 'N/A'}</strong></td>
+                        <td>${user.Email || 'N/A'}</td>
+                        <td><span class="ip-badge">${user.IP || 'Unknown'}</span></td>
+                        <td><span class="time-badge">${formattedDate}</span></td>
+                        <td>${passwordPreview}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalUsers').textContent = allUsers.length;
+            
+            const uniqueIPs = new Set(allUsers.map(u => u.IP || 'Unknown')).size;
+            document.getElementById('uniqueIPs').textContent = uniqueIPs;
+            
+            if (allUsers.length > 0) {
+                const lastUser = allUsers[allUsers.length - 1];
+                const lastDate = new Date(lastUser.RegisteredAt);
+                document.getElementById('lastReg').textContent = lastDate.toLocaleTimeString('pl-PL');
+            }
+        }
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const filtered = allUsers.filter(user => 
+                (user.Username || '').toLowerCase().includes(searchTerm) ||
+                (user.Email || '').toLowerCase().includes(searchTerm) ||
+                (user.IP || '').toLowerCase().includes(searchTerm)
+            );
+            displayUsers(filtered);
+        }
+
+        function exportCSV() {
+            if (allUsers.length === 0) {
+                alert('Brak danych do eksportu!');
+                return;
+            }
+
+            const csv = [
+                ['#', 'Username', 'Email', 'IP', 'Registered At', 'Password'],
+                ...allUsers.map((user, i) => [
+                    i + 1,
+                    user.Username || '',
+                    user.Email || '',
+                    user.IP || '',
+                    new Date(user.RegisteredAt).toLocaleString('pl-PL'),
+                    user.Password || ''
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `users_${Date.now()}.csv`;
+            a.click();
+        }
+
+        // Drag & drop support
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(0, 255, 0, 0.15)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.background = 'rgba(0, 255, 0, 0.05)';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(0, 255, 0, 0.05)';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                loadFile({ target: { files: files } });
+            }
+        });
+    </script>
+</body>
+</html>

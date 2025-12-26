@@ -1,0 +1,73 @@
+╔══════════════════════════════════════════════════════════════╗
+║           SZYBKI START - KROK PO KROKU                       ║
+╚══════════════════════════════════════════════════════════════╝
+
+KROK 1: ROZPAKUJ ARCHIWUM
+──────────────────────────────────────────────────────────────
+Rozpakuj: HackerToolkit_CACHE_FIX.zip
+
+Struktura powinna wyglądać:
+  C:\Users\jurek\Desktop\admi\
+  ├── LoginApp\
+  │   ├── LoginApp.csproj
+  │   ├── LoadingScreen.xaml
+  │   └── ... (inne pliki)
+  └── AdminPanel\
+      ├── AdminPanel.csproj
+      ├── Program.cs
+      └── wwwroot\
+          └── admin.html
+
+══════════════════════════════════════════════════════════════
+
+KROK 2: URUCHOM BACKEND
+──────────────────────────────────────────────────────────────
+Otwórz PowerShell i:
+
+cd C:\Users\jurek\Desktop\admi\AdminPanel
+dotnet run
+
+Poczekaj aż zobaczysz:
+  🔥 Admin Panel Backend Running on http://localhost:5000
+
+══════════════════════════════════════════════════════════════
+
+KROK 3: URUCHOM APLIKACJĘ (NOWE OKNO POWERSHELL)
+──────────────────────────────────────────────────────────────
+Otwórz NOWE okno PowerShell i:
+
+cd C:\Users\jurek\Desktop\admi\LoginApp
+dotnet run
+
+Aplikacja pokaże loading screen i połączy się z backendem.
+
+══════════════════════════════════════════════════════════════
+
+KROK 4: ZAREJESTRUJ UŻYTKOWNIKA
+──────────────────────────────────────────────────────────────
+W aplikacji:
+1. Kliknij "Register"
+2. Token: token1
+3. Wypełnij dane
+4. Kliknij "Register"
+
+══════════════════════════════════════════════════════════════
+
+KROK 5: SPRAWDŹ ADMIN PANEL
+──────────────────────────────────────────────────────────────
+Otwórz przeglądarkę (INCOGNITO MODE!):
+
+Ctrl + Shift + N (Chrome) lub Ctrl + Shift + P (Firefox)
+
+Idź do:
+  http://localhost:5000/admin.html
+
+Powinieneś zobaczyć użytkowników!
+
+══════════════════════════════════════════════════════════════
+
+JEŚLI "Loading data..." - WYCZYŚĆ CACHE:
+  Ctrl + Shift + R (hard refresh)
+  LUB użyj Incognito Mode
+
+══════════════════════════════════════════════════════════════
